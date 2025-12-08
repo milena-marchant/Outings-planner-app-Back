@@ -13,22 +13,22 @@ class Restaurant (
     var name: String,
 
     @Column
-    var url: String,
+    var url: String?,
 
     @Column(columnDefinition = "POINT")
-    var coordinates: Point,
+    var coordinates: Point?,
 
     @Column
-    var typeOfFood: String,
+    var typeOfFood: String?,
 
     @Column
-    var vegetarianOption: Boolean,
+    var vegetarianOption: Boolean?,
 
     @Column
-    var visited: Boolean,
+    var visited: Boolean?,
 
     @Column
-    var priceRange: Int,
+    var priceRange: Int?,
 
     @Column(columnDefinition = "text")
     @Convert(converter = JsonConverter::class)
