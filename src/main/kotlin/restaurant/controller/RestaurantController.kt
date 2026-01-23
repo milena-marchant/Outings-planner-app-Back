@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController
 import restaurant.persistence.Restaurant
 import restaurant.service.RestaurantService
 import restaurant.controller.model.RestaurantDto
+import restaurant.controller.model.SimplifiedRestaurantDto
 import restaurant.controller.model.toLocation
 
 @RestController
@@ -21,11 +22,11 @@ class RestaurantController(private val service : RestaurantService) {
         return ResponseEntity.status(200).body(matchRestaurants.map {it.toDto()})
     }
 
-    @GetMapping("/all")
-    fun getAllRestaurants() : ResponseEntity<List<RestaurantDto>> {
-        val restaurants = service.getRestaurantByQuery()
-        val restaurantsDto = restaurants.map {it.toDto() }
-        return ResponseEntity.status(200).body(restaurantsDto)
+    @GetMapping("/simple")
+    fun getSimpleRestaurant(@RequestParam foodType : String?, @RequestParam visited : Boolean?, @RequestParam vege : Boolean?) : ResponseEntity<List<SimplifiedRestaurantDto>> {
+        val matchRestaurants = service.getRestaurantByQuery(foodType, visited, vege)
+        val simpleRestaurantsDto = matchRestaurants.map{it.toSimpleDto()}
+        return ResponseEntity.status(200).body(simpleRestaurantsDto)
     }
 
     @GetMapping("/{id}")
@@ -36,8 +37,14 @@ class RestaurantController(private val service : RestaurantService) {
 
     fun Restaurant.toDto() : RestaurantDto {
         return RestaurantDto(
-            id = id, name = name, url = url, coordinates = coordinates?.toLocation(), typeofFood = typeOfFood,
+            id = id, name = name, url = url, coordinates = coordinates?.toLocation(), typeOfFood = typeOfFood,
             vegetarianOption = vegetarianOption,visited = visited, priceRange = priceRange, photos = photos
+        )
+    }
+
+    fun Restaurant.toSimpleDto() : SimplifiedRestaurantDto {
+        return SimplifiedRestaurantDto(
+            id = id, name = name, typeOfFood = typeOfFood, photos = photos
         )
     }
 }
