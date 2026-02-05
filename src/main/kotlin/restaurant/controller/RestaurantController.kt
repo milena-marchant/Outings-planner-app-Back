@@ -11,19 +11,21 @@ import restaurant.persistence.Restaurant
 import restaurant.service.RestaurantService
 import restaurant.controller.model.RestaurantDto
 import restaurant.controller.model.SimplifiedRestaurantDto
+import restaurant.controller.model.VegeStates
+import restaurant.controller.model.VisitedStates
 import restaurant.controller.model.toLocation
 
 @RestController
 @RequestMapping("/restaurant")
 class RestaurantController(private val restaurantService : RestaurantService) {
     @GetMapping
-    fun getRestaurant(@RequestParam foodType : String?, @RequestParam visited : Boolean?, @RequestParam vege : Boolean?) : ResponseEntity<List<RestaurantDto>> {
+    fun getRestaurant(@RequestParam foodType : String?, @RequestParam visited : VisitedStates?, @RequestParam vege : VegeStates?) : ResponseEntity<List<RestaurantDto>> {
         val matchRestaurants = restaurantService.getRestaurantByQuery(foodType, visited, vege)
         return ResponseEntity.status(HttpStatus.OK).body(matchRestaurants.map {it.toDto()})
     }
 
     @GetMapping("/simple")
-    fun getSimpleRestaurant(@RequestParam foodType : String?, @RequestParam visited : Boolean?, @RequestParam vege : Boolean?) : ResponseEntity<List<SimplifiedRestaurantDto>> {
+    fun getSimpleRestaurant(@RequestParam foodType : String?, @RequestParam visited : VisitedStates?, @RequestParam vege : VegeStates?) : ResponseEntity<List<SimplifiedRestaurantDto>> {
         val matchRestaurants = restaurantService.getRestaurantByQuery(foodType, visited, vege)
         val simpleRestaurantsDto = matchRestaurants.map{it.toSimpleDto()}
         return ResponseEntity.status(HttpStatus.OK).body(simpleRestaurantsDto)

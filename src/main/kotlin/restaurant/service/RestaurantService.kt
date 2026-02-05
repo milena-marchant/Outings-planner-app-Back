@@ -2,6 +2,8 @@ package restaurant.service
 
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Service
+import restaurant.controller.model.VegeStates
+import restaurant.controller.model.VisitedStates
 import restaurant.persistence.Restaurant
 import restaurant.persistence.RestaurantRepository
 import restaurant.service.model.RestaurantNotFoundException
@@ -19,18 +21,28 @@ class RestaurantService(private val restaurantRepository: RestaurantRepository) 
 
     fun getRestaurantByQuery(
         typeOfFood : String? = null,
-        visited : Boolean? = null,
-        vegetarianOption : Boolean? = null
+        visited : VisitedStates? = null,
+        vegetarianOption : VegeStates? = null
     ) : List<Restaurant> {
         var restaurantSpecification = Specification<Restaurant> {root, _, builder -> null }
         if ( typeOfFood != null) {
             restaurantSpecification = restaurantSpecification.and(containsFoodType(typeOfFood))
         }
         if (visited != null) {
-            restaurantSpecification = restaurantSpecification.and(isVisited(visited))
+            restaurantSpecification = when (visited) {
+                VisitedStates.VISITED -> restaurantSpecification.and(isVisited(true))
+                VisitedStates.NOT_VISITED -> restaurantSpecification.and(isVisited(false))
+                VisitedStates.UNKNOWN -> restaurantSpecification.and(isVisited(null))
+            }
+
         }
         if (vegetarianOption != null) {
-            restaurantSpecification = restaurantSpecification.and(hasVegetarianOption(vegetarianOption))
+            restaurantSpecification = when (vegetarianOption) {
+                VegeStates.VEGETARIAN -> restaurantSpecification.and(hasVegetarianOption(true))
+                VegeStates.NOT_VEGETARIAN -> restaurantSpecification.and(hasVegetarianOption(false))
+                VegeStates.UNKNOWN -> restaurantSpecification.and(hasVegetarianOption(null))
+            }
+
         }
         return restaurantRepository.findAll(restaurantSpecification)
     }

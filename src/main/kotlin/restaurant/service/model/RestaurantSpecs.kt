@@ -10,13 +10,23 @@ fun containsFoodType(foodType : String) : Specification<Restaurant> {
     }
 }
 
-fun isVisited(visited : Boolean) : Specification<Restaurant> {
+fun isVisited(visited : Boolean?) : Specification<Restaurant> {
+    if (visited == null) {
+        return Specification<Restaurant> {root, _, builder ->
+            builder.isNull(root.get(Restaurant::visited))
+        }
+    }
     return Specification<Restaurant> {root, _, builder ->
         builder.equal(root.get(Restaurant::visited), visited)
     }
 }
 
-fun hasVegetarianOption(vegetarianOption : Boolean) : Specification<Restaurant> {
+fun hasVegetarianOption(vegetarianOption : Boolean?) : Specification<Restaurant> {
+    if (vegetarianOption == null) {
+        return Specification<Restaurant> {root, _, builder ->
+            builder.isNull(root.get(Restaurant::vegetarianOption))
+        }
+    }
     return Specification<Restaurant> {root, _, builder ->
         builder.equal(root.get(Restaurant::vegetarianOption), vegetarianOption)
     }
